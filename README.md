@@ -19,6 +19,7 @@ Pembagian data 80% latih dan 20% uji
 - Confusion Matrix [Netral, Positif, Negatif]: [[903, 93, 121], [83, 353, 69], [80, 79, 435]]
 
 ## Cara menjalankan
+Pastikan Python 3.12 ke atas sudah terpasang (disarankan mengaktifkan virtual environment `.venv` terlebih dahulu) lalu jalankan:
 ```bash
 pip install -r requirements.txt
 python manage.py runserver
