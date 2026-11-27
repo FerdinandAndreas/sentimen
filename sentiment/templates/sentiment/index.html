@@ -1,0 +1,162 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Klasifikasi Sentimen Teks Bahasa Indonesia</title>
+  <link rel="stylesheet" href="{% static 'sentiment/css/style.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <main id="main-content" class="container main-content">
+    <section class="page-intro">
+      <h1>Klasifikasi Sentimen Teks Bahasa Indonesia</h1>
+    </section>
+
+    <section id="uji-sentimen" aria-labelledby="heading-uji">
+      <div class="workspace-grid">
+        <div class="panel form-panel">
+          <h2 id="heading-uji">Pengujian Kalimat</h2>
+          <p class="panel-hint">
+            Tulis komentar atau kalimat Bahasa Indonesia, lalu tekan tombol analisis untuk melihat prediksi model yang sudah dilatih.
+          </p>
+
+          <form method="post" action="{% url 'sentiment:index' %}" id="sentiment-form" novalidate>
+            {% csrf_token %}
+            <div class="field-group">
+              <label for="komentar" class="field-label">Teks Komentar Bahasa Indonesia</label>
+              <textarea
+                id="komentar"
+                name="komentar"
+                rows="5"
+                class="text-input"
+                placeholder="Contoh: Pelayanan di sekolah ini sangat ramah dan cepat membantu siswa."
+                required>{{ input_text }}</textarea>
+            </div>
+
+            <div class="sample-row" aria-label="Contoh kalimat uji cepat">
+              <span class="sample-caption">Isi cepat contoh:</span>
+              <button
+                type="button"
+                class="btn-sample"
+                data-sample="Pelayanan petugas sangat ramah, cepat, dan hasilnya memuaskan.">Positif</button>
+              <button
+                type="button"
+                class="btn-sample"
+                data-sample="Saya kecewa karena prosesnya lambat dan sering bermasalah.">Negatif</button>
+              <button
+                type="button"
+                class="btn-sample"
+                data-sample="Rapat evaluasi akan dilaksanakan besok pukul sembilan pagi.">Netral</button>
+              <button type="button" class="btn-ghost" id="btn-clear">Bersihkan</button>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" id="btn-submit">Analisis Sentimen</button>
+              <span class="loading-status" id="loading-status" hidden aria-live="polite">
+                Sedang memproses teks dan menghitung probabilitas kelas...
+              </span>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel result-panel" aria-live="polite">
+          <h2>Hasil Prediksi</h2>
+
+          {% if error_message %}
+            <div class="status-box status-error" role="alert">
+              <p class="status-title">Input perlu diperbaiki</p>
+              <p class="status-detail">{{ error_message }}</p>
+            </div>
+          {% elif prediction %}
+            <div class="prediction-card sentiment-{{ prediction.label_id }}">
+              <div class="prediction-header">
+                <div>
+                  <span class="meta-label">Kelas Sentimen Terprediksi</span>
+                  <p class="prediction-class">
+                    {{ prediction.label_name }}
+                    <span class="label-code">(Label {{ prediction.label_id }})</span>
+                  </p>
+                </div>
+                <div class="confidence-block">
+                  <span class="meta-label">Keyakinan Model</span>
+                  <p class="confidence-value">{{ prediction.confidence_pct }}%</p>
+                </div>
+              </div>
+
+              <div class="prob-list">
+                <p class="sub-heading">Distribusi Probabilitas Kelas</p>
+                {% for row in prediction.probabilities %}
+                  <div class="prob-item">
+                    <div class="prob-meta">
+                      <span>{{ row.label_name }} ({{ row.label_id }})</span>
+                      <span class="tabular-num">{{ row.probability_pct }}%</span>
+                    </div>
+                    <div class="prob-track" aria-hidden="true">
+                      <div class="prob-fill prob-fill-{{ row.label_id }}" data-width="{{ row.probability_pct }}"></div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+
+              <div class="cleaned-preview">
+                <p class="sub-heading">Hasil Preprocessing Teks</p>
+                <p class="cleaned-text">{{ prediction.cleaned_text }}</p>
+              </div>
+            </div>
+          {% else %}
+            <div class="status-box status-empty">
+              <p class="status-title">Belum ada teks yang dianalisis</p>
+              <p class="status-detail">
+                Masukkan kalimat Bahasa Indonesia pada formulir di samping atau pilih salah satu contoh cepat, lalu klik tombol Analisis Sentimen.
+              </p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var form = document.getElementById("sentiment-form");
+      var textarea = document.getElementById("komentar");
+      var submitBtn = document.getElementById("btn-submit");
+      var clearBtn = document.getElementById("btn-clear");
+      var loadingStatus = document.getElementById("loading-status");
+      var sampleButtons = document.querySelectorAll(".btn-sample");
+      var probBars = document.querySelectorAll(".prob-fill[data-width]");
+
+      probBars.forEach(function (bar) {
+        bar.style.width = bar.getAttribute("data-width") + "%";
+      });
+
+      sampleButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          textarea.value = button.getAttribute("data-sample") || "";
+          textarea.focus();
+        });
+      });
+
+      if (clearBtn) {
+        clearBtn.addEventListener("click", function () {
+          textarea.value = "";
+          textarea.focus();
+        });
+      }
+
+      if (form) {
+        form.addEventListener("submit", function () {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Menganalisis...";
+          if (loadingStatus) {
+            loadingStatus.hidden = false;
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

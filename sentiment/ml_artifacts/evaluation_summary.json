@@ -1,0 +1,94 @@
+{
+  "dataset": {
+    "filename": "dataset.csv",
+    "raw_rows": 12609,
+    "raw_nulls": 0,
+    "raw_exact_duplicates": 1516,
+    "unique_clean_rows": 11076,
+    "train_rows": 8860,
+    "test_rows": 2216,
+    "test_size_ratio": 0.2,
+    "stratified_split": true,
+    "raw_distribution": {
+      "0": 6464,
+      "1": 2826,
+      "2": 3319
+    },
+    "unique_distribution": {
+      "0": 5581,
+      "1": 2526,
+      "2": 2969
+    }
+  },
+  "label_mapping": {
+    "0": "Netral",
+    "1": "Positif",
+    "2": "Negatif"
+  },
+  "model_config": {
+    "vectorizer": "TfidfVectorizer(ngram_range=(1, 1), min_df=3, sublinear_tf=False)",
+    "vocabulary_size": 4927,
+    "classifier": "LogisticRegression(C=5.0, class_weight='balanced', max_iter=1000, random_state=42)",
+    "imbalance_handling": "Deduplikasi sebelum split + class_weight='balanced' untuk menjaga recall kelas minoritas (Positif dan Negatif)."
+  },
+  "metrics": {
+    "accuracy": 0.7631,
+    "macro_precision": 0.7385,
+    "macro_recall": 0.7466,
+    "macro_f1": 0.7421,
+    "weighted_precision": 0.7668,
+    "weighted_recall": 0.7631,
+    "weighted_f1": 0.7645,
+    "train_cv5_macro_f1": 0.7178
+  },
+  "per_class": [
+    {
+      "label_id": 0,
+      "label_name": "Netral",
+      "precision": 0.8471,
+      "recall": 0.8084,
+      "f1_score": 0.8273,
+      "support": 1117
+    },
+    {
+      "label_id": 1,
+      "label_name": "Positif",
+      "precision": 0.6724,
+      "recall": 0.699,
+      "f1_score": 0.6854,
+      "support": 505
+    },
+    {
+      "label_id": 2,
+      "label_name": "Negatif",
+      "precision": 0.696,
+      "recall": 0.7323,
+      "f1_score": 0.7137,
+      "support": 594
+    }
+  ],
+  "confusion_matrix": {
+    "labels": [
+      "Netral",
+      "Positif",
+      "Negatif"
+    ],
+    "matrix": [
+      [
+        903,
+        93,
+        121
+      ],
+      [
+        83,
+        353,
+        69
+      ],
+      [
+        80,
+        79,
+        435
+      ]
+    ]
+  }
+}

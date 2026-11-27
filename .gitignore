@@ -1,0 +1,16 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+db.sqlite3
+staticfiles/
+.env
+
+panduan_*.html
+naskah_*.html
+
+.DS_Store
+Thumbs.db
+.vscode/
